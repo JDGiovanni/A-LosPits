@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sistema de control de mantenimiento, reparaciones, repuestos y gastos de vehículos." />
+  <meta name="theme-color" content="#0f172a" />
+  
+  <title>AutoControl — Gestión de Mantenimiento de Vehículos</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+
+  <link rel="stylesheet" href="./css/variables.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <div id="offline-banner-root" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    
+    <header class="app-header" role="banner">
+      <div class="header-container">
+        <a href="#dashboard" class="app-brand" aria-label="A-LosPits — Ir al Resumen principal">
+        <img
+            src="./assets/a-lospits-logo.png"
+            alt="A-LosPits"
+            class="brand-logo"
+        />
+        </a>
+
+        <button 
+          type="button" 
+          id="nav-toggle" 
+          class="nav-toggle" 
+          aria-expanded="false" 
+          aria-controls="primary-navigation"
+          aria-label="Abrir menú de navegación">
+          <span class="hamburger-line" aria-hidden="true"></span>
+          <span class="hamburger-line" aria-hidden="true"></span>
+          <span class="hamburger-line" aria-hidden="true"></span>
+        </button>
+
+        <nav id="primary-navigation" class="app-nav" aria-label="Navegación principal">
+          <ul class="nav-list">
+            <li class="nav-item">
+              <a href="#dashboard" class="nav-link" data-route="dashboard">Resumen</a>
+            </li>
+            <li class="nav-item">
+              <a href="#vehicles" class="nav-link" data-route="vehicles">Vehículos</a>
+            </li>
+            <li class="nav-item">
+              <a href="#services" class="nav-link" data-route="services">Servicios</a>
+            </li>
+            <li class="nav-item">
+              <a href="#parts" class="nav-link" data-route="parts">Repuestos</a>
+            </li>
+            <li class="nav-item">
+              <a href="#fuel" class="nav-link" data-route="fuel">Combustible</a>
+            </li>
+            <li class="nav-item">
+              <a href="#history" class="nav-link" data-route="history">Historial</a>
+            </li>
+            <li class="nav-item">
+              <a href="#settings" class="nav-link" data-route="settings">Ajustes</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="app-main" tabindex="-1">
+      <div id="view-root" class="view-container">
+        <div class="initial-loader" role="status" aria-live="polite">
+          <p>Cargando aplicación...</p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="app-footer" role="contentinfo">
+      <div class="footer-container">
+        <p>Sistema de Control de Mantenimiento de Vehículos · Almacenamiento local (IndexedDB)</p>
+      </div>
+    </footer>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="confirm-dialog-root"></div>
+  <div id="toast-root" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <div id="pwa-prompts-root"></div>
+
+  <script src="./lib/chart.umd.min.js" defer></script>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
