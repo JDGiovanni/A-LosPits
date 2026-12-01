@@ -1,6 +1,10 @@
 import { Router } from './router/Router.js';
 import { ErrorState } from './components/common/ErrorState.js';
 import { Toast } from './components/common/Toast.js';
+import { ConfirmDialog } from './components/common/ConfirmDialog.js';
+import { OfflineBanner } from './components/pwa/OfflineBanner.js';
+import { InstallPrompt } from './components/pwa/InstallPrompt.js';
+import { UpdateToast } from './components/pwa/UpdateToast.js';
 
 function initMobileNav() {
   const toggleBtn = document.getElementById('nav-toggle');
@@ -18,18 +22,78 @@ function initMobileNav() {
       toggleBtn.setAttribute('aria-expanded', 'false');
     });
   });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+      nav.classList.remove('is-open');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      toggleBtn.focus();
+    }
+  });
 }
 
 function updateActiveNavLink(path) {
-  const rootSegment = path.split('/')[0];
+  const rootSegment = (path || 'dashboard').split('/')[0];
+
+  const routeGroupMap = {
+    dashboard: 'dashboard',
+    vehicles: 'vehicles',
+    vehicle: 'vehicles',
+    services: 'services',
+    service: 'services',
+    parts: 'parts',
+    part: 'parts',
+    fuel: 'fuel',
+    history: 'history',
+    settings: 'settings'
+  };
+
+  const activeGroup = routeGroupMap[rootSegment] || '';
+
   document.querySelectorAll('.nav-link').forEach((link) => {
-    const routeName = link.dataset.route;
-    const isActive = rootSegment === routeName || (rootSegment === 'vehicle' && routeName === 'vehicles') || (rootSegment === 'service' && routeName === 'services') || (rootSegment === 'part' && routeName === 'parts');
-    link.classList.toggle('is-active', isActive);
-    if (isActive) {
+    const isMatch = Boolean(activeGroup) && link.dataset.route === activeGroup;
+    link.classList.toggle('is-active', isMatch);
+    if (isMatch) {
       link.setAttribute('aria-current', 'page');
     } else {
       link.removeAttribute('aria-current');
+    }
+  });
+}
+
+function registerServiceWorker(updateToast) {
+  const isSecureContext =
+    window.location.protocol === 'https:' ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1';
+
+  if (!('serviceWorker' in navigator) || !isSecureContext) {
+    return;
+  }
+
+  window.addEventListener('load', async () => {
+    try {
+      const registration = await navigator.serviceWorker.register('./sw.js');
+
+      if (registration.waiting) {
+        updateToast.showUpdate(registration.waiting);
+      }
+
+      registration.addEventListener('updatefound', () => {
+        const installingWorker = registration.installing;
+        if (!installingWorker) return;
+
+        installingWorker.addEventListener('statechange', () => {
+          if (
+            installingWorker.state === 'installed' &&
+            navigator.serviceWorker.controller
+          ) {
+            updateToast.showUpdate(installingWorker);
+          }
+        });
+      });
+    } catch (_) {
+      // El registro del Service Worker es opcional y no bloquea la SPA
     }
   });
 }
@@ -39,24 +103,68 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const viewRoot = document.getElementById('view-root');
   const toastRoot = document.getElementById('toast-root');
-  const toast = new Toast(toastRoot);
+  const confirmRoot = document.getElementById('confirm-dialog-root');
+  const offlineRoot = document.getElementById('offline-banner-root');
+  const pwaPromptsRoot = document.getElementById('pwa-prompts-root');
 
-  const routes = [];
+  const toast = new Toast(toastRoot);
+  const confirmDialog = new ConfirmDialog(confirmRoot);
+
+  const offlineBanner = new OfflineBanner(offlineRoot);
+  offlineBanner.mount();
+
+  const installPrompt = new InstallPrompt(pwaPromptsRoot);
+  installPrompt.mount();
+
+  const updateToast = new UpdateToast(toastRoot);
+  updateToast.mount();
+
+  registerServiceWorker(updateToast);
+
+  // Contexto compartido disponible para las vistas y sus pseudocomponentes
+  const appContext = {
+    toast,
+    confirmDialog,
+    updateToast
+  };
+
+  // Rutas de la SPA (se irán agregando aquí las clases de vista: DashboardView, VehiclesView, etc.)
+  const routes = [
+    { path: 'dashboard', title: 'Resumen', viewClass: DashboardView },
+    { path: 'vehicles', title: 'Vehículos', viewClass: VehiclesView },
+    { path: 'vehicle/:id', title: 'Detalle de Vehículo', viewClass: VehicleDetailView },
+    { path: 'services', title: 'Servicios', viewClass: ServicesView },
+    { path: 'service/new', title: 'Nuevo Servicio', viewClass: ServiceFormView },
+    { path: 'service/:id', title: 'Detalle de Servicio', viewClass: ServiceDetailView },
+    { path: 'parts', title: 'Repuestos', viewClass: PartsView },
+    { path: 'part/new', title: 'Nuevo Repuesto', viewClass: PartFormView },
+    { path: 'part/:id', title: 'Detalle de Repuesto', viewClass: PartDetailView },
+    { path: 'fuel', title: 'Combustible', viewClass: FuelView },
+    { path: 'history', title: 'Historial', viewClass: HistoryView },
+    { path: 'settings', title: 'Ajustes', viewClass: SettingsView }
+  ];
 
   const router = new Router({
     viewRoot,
     routes,
-    onRouteChange: ({ path }) => updateActiveNavLink(path),
+    onRouteChange: ({ path }) => {
+      updateActiveNavLink(path);
+    },
     onNotFound: (path) => {
-      const err = new ErrorState(viewRoot, {
-        title: 'Ruta no encontrada',
-        message: `La vista "${path}" no existe en la aplicación.`,
+      const errorView = new ErrorState(viewRoot, {
+        title: 'Vista no disponible o inexistente',
+        message: `La ruta "${path}" no está registrada o no existe.`,
         showHomeLink: true
       });
-      err.mount();
-      toast.show({ message: 'La ruta solicitada no existe.', type: 'warning' });
+      errorView.mount();
     }
   });
+
+  // Exponer helpers si alguna vista los necesita sin acoplarse al DOM global
+  window.ALosPitsApp = {
+    ...appContext,
+    router
+  };
 
   router.start();
 });
