@@ -1,10 +1,11 @@
-const CACHE_NAME = 'alospits-shell-v1';
+const CACHE_NAME = 'alospits-shell-v2';
 
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './assets/a-lospits-logo.png',
+  './assets/icons/favicon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './css/variables.css',
