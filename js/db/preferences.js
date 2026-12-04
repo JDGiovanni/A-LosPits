@@ -11,9 +11,30 @@ const DEFAULTS = {
   dismissedPwaNotices: []
 };
 
+function createMemoryStorage() {
+  const values = new Map();
+  return {
+    getItem(key) {
+      return values.has(key) ? values.get(key) : null;
+    },
+    setItem(key, value) {
+      values.set(key, String(value));
+    }
+  };
+}
+
 export class PreferencesStore {
-  constructor(storage = window.localStorage) {
-    this.storage = storage;
+  constructor(storage) {
+    if (storage) {
+      this.storage = storage;
+      return;
+    }
+
+    try {
+      this.storage = window.localStorage;
+    } catch (_) {
+      this.storage = createMemoryStorage();
+    }
   }
 
   _key(name) {

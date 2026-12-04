@@ -18,8 +18,11 @@ import { SettingsView } from './components/views/SettingsView.js';
 import { VehicleDetailView } from './components/views/vehicles/VehicleDetailView.js';
 import { VehiclesView } from './components/views/vehicles/VehicleView.js';
 import { BackupService } from './db/backupService.js';
+import { createDataServices } from './db/dataServices.js';
 import { IndexedDbClient } from './db/indexedDb.js';
 import { PreferencesStore } from './db/preferences.js';
+import { vehicleCatalog } from './data/catalog.js';
+import { createFormatter } from './utils/format.js';
 
 function initMobileNav() {
   const toggleBtn = document.getElementById('nav-toggle');
@@ -127,8 +130,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const indexedDb = new IndexedDbClient();
   const preferences = new PreferencesStore();
   const backupService = new BackupService({ indexedDb, preferences });
-  const vehicleService = {
-    getAll: () => indexedDb.getAll('vehicles')
+  const dataServices = createDataServices(indexedDb);
+  const catalog = {
+    ...vehicleCatalog,
+    serviceCategories: ['Motor', 'Frenos', 'Neumáticos', 'Fluidos', 'Eléctrico', 'Suspensión', 'Transmisión', 'General'],
+    partCategories: ['Repuesto', 'Accesorio', 'Consumible', 'Herramienta']
   };
 
   const offlineBanner = new OfflineBanner(offlineRoot);
@@ -162,17 +168,19 @@ document.addEventListener('DOMContentLoaded', () => {
     { path: 'part/:id', title: 'Detalle de Repuesto', viewClass: PartDetailView },
     { path: 'fuel', title: 'Combustible', viewClass: FuelView },
     { path: 'history', title: 'Historial', viewClass: HistoryView },
-    {
-      path: 'settings',
-      title: 'Ajustes',
-      viewClass: SettingsView,
-      viewProps: { backupService, preferences, vehicleService }
-    }
+    { path: 'settings', title: 'Ajustes', viewClass: SettingsView }
   ];
 
   const router = new Router({
     viewRoot,
     routes,
+    viewProps: () => ({
+      ...dataServices,
+      backupService,
+      preferences,
+      catalog,
+      formatter: createFormatter(preferences.getAll())
+    }),
     onRouteChange: ({ path }) => {
       updateActiveNavLink(path);
     },

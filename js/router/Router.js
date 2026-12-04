@@ -1,9 +1,10 @@
 export class Router {
-  constructor({ viewRoot, routes, onRouteChange, onNotFound }) {
+  constructor({ viewRoot, routes, onRouteChange, onNotFound, viewProps = {} }) {
     this.viewRoot = viewRoot;
     this.routes = routes;
     this.onRouteChange = onRouteChange;
     this.onNotFound = onNotFound;
+    this.viewProps = viewProps;
     this.currentView = null;
     this._onHashChange = this.resolve.bind(this);
   }
@@ -80,7 +81,11 @@ export class Router {
     }
 
     const ViewClass = route.viewClass;
+    const sharedViewProps = typeof this.viewProps === 'function'
+      ? this.viewProps({ route, params, path })
+      : this.viewProps;
     this.currentView = new ViewClass(this.viewRoot, {
+      ...(sharedViewProps || {}),
       ...(route.viewProps || {}),
       params,
       router: this
