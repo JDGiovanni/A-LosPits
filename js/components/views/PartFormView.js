@@ -1,5 +1,6 @@
 import { BaseView } from './BaseView.js';
 import { escapeHtml } from '../../utils/sanitize.js';
+import { isFiniteNumberInRange, isIntegerInRange, isRequiredText } from '../../utils/validators.js';
 
 export class PartFormView extends BaseView {
   constructor(container, props = {}) {
@@ -154,11 +155,11 @@ export class PartFormView extends BaseView {
       };
 
       const errors = {};
-      if (!payload.name || payload.name.length > 60) errors.name = 'El nombre es obligatorio (1 a 60 caracteres).';
-      if (!Number.isInteger(payload.quantity) || payload.quantity < 1) errors.quantity = 'La cantidad debe ser un entero mayor o igual a 1.';
-      if (Number.isNaN(payload.unitCost) || payload.unitCost < 0) errors.unitCost = 'El costo unitario no puede ser negativo.';
-      if (Number.isNaN(payload.totalCost) || payload.totalCost < 0) errors.totalCost = 'El costo total no puede ser negativo.';
-      if (!payload.date) errors.date = 'La fecha es obligatoria.';
+      if (!isRequiredText(payload.name, 60)) errors.name = 'El nombre es obligatorio (1 a 60 caracteres).';
+      if (!isIntegerInRange(payload.quantity, 1)) errors.quantity = 'La cantidad debe ser un entero mayor o igual a 1.';
+      if (!isFiniteNumberInRange(payload.unitCost, 0)) errors.unitCost = 'El costo unitario no puede ser negativo.';
+      if (!isFiniteNumberInRange(payload.totalCost, 0)) errors.totalCost = 'El costo total no puede ser negativo.';
+      if (!isRequiredText(payload.date)) errors.date = 'La fecha es obligatoria.';
 
       if (Object.keys(errors).length > 0) {
         this.setState({ errors });

@@ -5,6 +5,7 @@ import { ErrorState } from '../common/ErrorState.js';
 import { FilterBar } from '../common/FilterBar.js';
 import { Modal } from '../common/Modal.js';
 import { escapeHtml } from '../../utils/sanitize.js';
+import { isFiniteNumberInRange, isIntegerInRange, isRequiredText } from '../../utils/validators.js';
 
 export class FuelView extends BaseView {
   constructor(container, props = {}) {
@@ -407,19 +408,20 @@ export class FuelView extends BaseView {
           };
 
           const errors = {};
-          if (!payload.date) errors.date = 'La fecha es obligatoria.';
-          if (!Number.isInteger(payload.odometer) || payload.odometer < 0) {
+          if (!isIntegerInRange(payload.vehicleId, 1)) errors.vehicleId = 'Debes seleccionar un vehículo.';
+          if (!isRequiredText(payload.date)) errors.date = 'La fecha es obligatoria.';
+          if (!isIntegerInRange(payload.odometer, 0, 9999999)) {
             errors.odometer = 'Ingresa un odómetro entero válido.';
           } else if (vehicle && payload.odometer < vehicle.currentOdometer) {
             errors.odometer = `El odómetro no puede ser menor al actual (${vehicle.currentOdometer} km).`;
           }
-          if (Number.isNaN(payload.liters) || payload.liters <= 0 || payload.liters > 500) {
+          if (!isFiniteNumberInRange(payload.liters, 0, 500, { minExclusive: true })) {
             errors.liters = 'Los litros deben ser mayores a 0 y hasta 500.';
           }
-          if (Number.isNaN(payload.pricePerLiter) || payload.pricePerLiter < 0) {
+          if (!isFiniteNumberInRange(payload.pricePerLiter, 0)) {
             errors.pricePerLiter = 'El precio por litro no puede ser negativo.';
           }
-          if (Number.isNaN(payload.totalCost) || payload.totalCost < 0) {
+          if (!isFiniteNumberInRange(payload.totalCost, 0)) {
             errors.totalCost = 'El costo total no puede ser negativo.';
           }
 

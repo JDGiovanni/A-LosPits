@@ -2,6 +2,7 @@ import { BaseView } from './BaseView.js';
 import { LoadingState } from '../common/LoadingState.js';
 import { ErrorState } from '../common/ErrorState.js';
 import { escapeHtml } from '../../utils/sanitize.js';
+import { isFiniteNumberInRange, isIntegerInRange, isRequiredText } from '../../utils/validators.js';
 
 export class ServiceFormView extends BaseView {
   constructor(container, props = {}) {
@@ -233,12 +234,12 @@ export class ServiceFormView extends BaseView {
         };
 
         const errors = {};
-        if (!payload.vehicleId) errors.vehicleId = 'Debes seleccionar un vehículo.';
-        if (!payload.date) errors.date = 'La fecha y hora son obligatorias.';
-        if (!Number.isInteger(payload.odometer) || payload.odometer < 0) {
+        if (!isIntegerInRange(payload.vehicleId, 1)) errors.vehicleId = 'Debes seleccionar un vehículo.';
+        if (!isRequiredText(payload.date)) errors.date = 'La fecha y hora son obligatorias.';
+        if (!isIntegerInRange(payload.odometer, 0, 9999999)) {
           errors.odometer = 'El odómetro debe ser un entero mayor o igual a 0.';
         }
-        if (Number.isNaN(payload.laborCost) || payload.laborCost < 0) {
+        if (!isFiniteNumberInRange(payload.laborCost, 0)) {
           errors.laborCost = 'La mano de obra no puede ser negativa.';
         }
         const hasTasksWithName = payload.tasks.some((t) => t.name.length > 0);

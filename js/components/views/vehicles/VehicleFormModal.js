@@ -1,5 +1,6 @@
 import { Modal } from '../../common/Modal.js';
 import { escapeHtml } from '../../../utils/sanitize.js';
+import { isIntegerInRange, isRequiredText, isValidPlate } from '../../../utils/validators.js';
 
 export class VehicleFormModal {
   constructor(container, { vehicle = null, catalog, onSave, existingActivePlates = [] }) {
@@ -163,26 +164,26 @@ export class VehicleFormModal {
     const errors = {};
     const maxYear = new Date().getFullYear() + 1;
 
-    if (!data.alias || data.alias.length > 40) {
+    if (!isRequiredText(data.alias, 40)) {
       errors.alias = 'El alias es obligatorio (1 a 40 caracteres).';
     }
-    if (!data.brand || data.brand.length > 40) {
+    if (!isRequiredText(data.brand, 40)) {
       errors.brand = 'La marca es obligatoria (1 a 40 caracteres).';
     }
-    if (!data.model || data.model.length > 40) {
+    if (!isRequiredText(data.model, 40)) {
       errors.model = 'El modelo es obligatorio (1 a 40 caracteres).';
     }
-    if (!Number.isInteger(data.year) || data.year < 1950 || data.year > maxYear) {
+    if (!isIntegerInRange(data.year, 1950, maxYear)) {
       errors.year = `El año debe ser un entero entre 1950 y ${maxYear}.`;
     }
     if (data.plate) {
-      if (!/^[A-Z0-9-]{1,12}$/i.test(data.plate)) {
+      if (!isValidPlate(data.plate)) {
         errors.plate = 'La placa debe tener hasta 12 caracteres alfanuméricos.';
       } else if (this.existingActivePlates.includes(data.plate)) {
         errors.plate = `La placa "${data.plate}" ya pertenece a otro vehículo activo.`;
       }
     }
-    if (!Number.isInteger(data.currentOdometer) || data.currentOdometer < 0 || data.currentOdometer > 9999999) {
+    if (!isIntegerInRange(data.currentOdometer, 0, 9999999)) {
       errors.currentOdometer = 'El odómetro debe ser un entero entre 0 y 9.999.999 km.';
     } else if (this.vehicle && data.currentOdometer < this.vehicle.currentOdometer) {
       errors.currentOdometer = `El odómetro no puede ser menor al actual (${this.vehicle.currentOdometer} km).`;
