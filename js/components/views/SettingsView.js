@@ -220,6 +220,9 @@ export class SettingsView extends BaseView {
           });
 
           await this.props.backupService.importParsed(preview.parsed, { applyPreferences: applyPrefs });
+          if (applyPrefs && preview.parsed.preferences.theme) {
+            document.documentElement.dataset.theme = preview.parsed.preferences.theme;
+          }
           window.ALosPitsApp?.toast.show({ message: 'Respaldo restaurado correctamente.', type: 'success' });
           await this.loadContext();
         } catch (err) {

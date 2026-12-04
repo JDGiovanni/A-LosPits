@@ -80,7 +80,11 @@ export class Router {
     }
 
     const ViewClass = route.viewClass;
-    this.currentView = new ViewClass(this.viewRoot, { params, router: this });
+    this.currentView = new ViewClass(this.viewRoot, {
+      ...(route.viewProps || {}),
+      params,
+      router: this
+    });
     if (typeof this.currentView.mount === 'function') {
       await this.currentView.mount();
     }
