@@ -26,9 +26,10 @@ export class PartFormView extends BaseView {
     const categories = this.props.catalog?.partCategories || ['Repuesto', 'Accesorio', 'Consumible', 'Herramienta'];
     const errs = this.state.errors;
     const today = new Date().toISOString().slice(0, 10);
+    const preselectedVehicleId = this.props.query?.vehicleId || '';
 
     const vehicleOpts = this.state.vehicles
-      .map((v) => `<option value="${v.id}">${escapeHtml(v.alias)}</option>`)
+      .map((v) => `<option value="${v.id}" ${String(v.id) === String(preselectedVehicleId) ? 'selected' : ''}>${escapeHtml(v.alias)}</option>`)
       .join('');
 
     const catOpts = categories
@@ -60,7 +61,7 @@ export class PartFormView extends BaseView {
             <div>
               <label for="p-vehicle">Vehículo (opcional)</label>
               <select id="p-vehicle" name="vehicleId">
-                <option value="">Sin vehículo asignado</option>
+                <option value="" ${preselectedVehicleId ? '' : 'selected'}>Sin vehículo asignado</option>
                 ${vehicleOpts}
               </select>
             </div>
@@ -169,11 +170,25 @@ export class PartFormView extends BaseView {
 
       this.setState({ submitting: true, errors: {} });
       try {
-        if (this.props.partService?.create) {
+        const serviceIdValue = this.props.query?.serviceId;
+        if (serviceIdValue) {
+          const serviceId = Number(serviceIdValue);
+          if (!Number.isInteger(serviceId) || serviceId <= 0 ||
+              typeof this.props.partService?.createForService !== 'function') {
+            throw new RangeError('No se pudo asociar el repuesto al servicio indicado.');
+          }
+          await this.props.partService.createForService(payload, serviceId);
+          window.location.hash = `#service/${serviceId}`;
+        } else if (typeof this.props.partService?.create === 'function') {
           await this.props.partService.create(payload);
+          window.location.hash = '#parts';
+        } else {
+          throw new Error('El servicio de repuestos no está disponible.');
         }
-        window.ALosPitsApp?.toast.show({ message: 'Repuesto registrado.', type: 'success' });
-        window.location.hash = '#parts';
+        window.ALosPitsApp?.toast.show({
+          message: serviceIdValue ? 'Repuesto registrado y asociado al servicio.' : 'Repuesto registrado.',
+          type: 'success'
+        });
       } catch (err) {
         window.ALosPitsApp?.toast.show({ message: err?.message || 'Error al guardar repuesto.', type: 'error' });
         this.setState({ submitting: false });

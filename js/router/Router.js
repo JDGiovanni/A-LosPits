@@ -31,7 +31,9 @@ export class Router {
 
   parseHash() {
     const raw = (window.location.hash || '#dashboard').replace(/^#/, '');
-    const cleanPath = raw.split('?')[0].replace(/^\/+|\/+$/g, '') || 'dashboard';
+    const [rawPath, queryString = ''] = raw.split('?');
+    const cleanPath = rawPath.replace(/^\/+|\/+$/g, '') || 'dashboard';
+    const query = Object.fromEntries(new URLSearchParams(queryString).entries());
     const segments = cleanPath.split('/');
 
     for (const route of this.routes) {
@@ -53,20 +55,20 @@ export class Router {
       }
 
       if (matched) {
-        return { route, params, path: cleanPath };
+        return { route, params, path: cleanPath, query };
       }
     }
 
-    return { route: null, params: {}, path: cleanPath };
+    return { route: null, params: {}, path: cleanPath, query };
   }
 
   async resolve() {
-    const { route, params, path } = this.parseHash();
+    const { route, params, path, query } = this.parseHash();
     this.destroyCurrentView();
     window.scrollTo({ top: 0, behavior: 'instant' });
 
     if (typeof this.onRouteChange === 'function') {
-      this.onRouteChange({ route, params, path });
+      this.onRouteChange({ route, params, path, query });
     }
 
     if (!route) {
@@ -82,12 +84,13 @@ export class Router {
 
     const ViewClass = route.viewClass;
     const sharedViewProps = typeof this.viewProps === 'function'
-      ? this.viewProps({ route, params, path })
+      ? this.viewProps({ route, params, path, query })
       : this.viewProps;
     this.currentView = new ViewClass(this.viewRoot, {
       ...(sharedViewProps || {}),
       ...(route.viewProps || {}),
       params,
+      query,
       router: this
     });
     if (typeof this.currentView.mount === 'function') {

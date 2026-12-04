@@ -2,7 +2,8 @@ import {
   getAssociatedServiceParts,
   calculateServiceTotalCost,
   changeServiceStatus,
-  unassignPartFromService
+  unassignPartFromService,
+  assignPartToService
 } from '../domain/serviceDomain.js';
 import {
   getPartAssociation,
@@ -19,12 +20,23 @@ function sumCosts(records) {
   return records.reduce((total, record) => total + Number(record.totalCost || 0), 0);
 }
 
-function getAllInTransaction(transaction, storeName) {
+function validatePartCosts(part) {
+  calculatePartTotalCost(part.quantity, part.unitCost);
+  if (!Number.isFinite(part.totalCost) || part.totalCost < 0) {
+    throw new RangeError('El costo total del repuesto debe ser finito y no negativo.');
+  }
+}
+
+function getRequestResult(request, label) {
   return new Promise((resolve, reject) => {
-    const request = transaction.objectStore(storeName).getAll();
-    request.onsuccess = () => resolve(request.result || []);
-    request.onerror = () => reject(request.error || new Error(`No se pudo leer "${storeName}".`));
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error(`No se pudo consultar ${label}.`));
   });
+}
+
+function getAllInTransaction(transaction, storeName) {
+  return getRequestResult(transaction.objectStore(storeName).getAll(), `"${storeName}"`)
+    .then((records) => records || []);
 }
 
 function sortRecent(records) {
@@ -267,11 +279,37 @@ export function createDataServices(indexedDb) {
     getAll: () => indexedDb.getAll('parts'),
 
     async create(part) {
-      calculatePartTotalCost(part.quantity, part.unitCost);
-      if (!Number.isFinite(part.totalCost) || part.totalCost < 0) {
-        throw new RangeError('El costo total del repuesto debe ser finito y no negativo.');
-      }
+      validatePartCosts(part);
       return indexedDb.add('parts', part);
+    },
+
+    async createForService(part, serviceId) {
+      validatePartCosts(part);
+      return indexedDb.runTransaction(['parts', 'services'], 'readwrite', (transaction) => {
+        const partsStore = transaction.objectStore('parts');
+        const servicesStore = transaction.objectStore('services');
+        const serviceRequest = servicesStore.get(Number(serviceId));
+        const partsRequest = partsStore.getAll();
+
+        return Promise.all([
+          getRequestResult(serviceRequest, 'el servicio'),
+          getRequestResult(partsRequest, 'los repuestos')
+        ]).then(([service, parts]) => {
+          if (!service) throw new RangeError(`El servicio #${serviceId} no existe.`);
+
+          const now = new Date().toISOString();
+          const storedPart = { ...part, createdAt: now, updatedAt: now };
+          delete storedPart.id;
+          const addRequest = partsStore.add(storedPart);
+
+          return getRequestResult(addRequest, 'el repuesto').then((id) => {
+            const addedPart = { ...storedPart, id };
+            const updatedService = assignPartToService(service, addedPart, [...parts, addedPart]);
+            servicesStore.put(updatedService);
+            return addedPart;
+          });
+        });
+      });
     },
 
     async getDetailById(id) {

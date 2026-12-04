@@ -42,7 +42,7 @@ export class ServiceFormView extends BaseView {
       'Motor', 'Frenos', 'Neumáticos', 'Fluidos', 'Eléctrico', 'Suspensión', 'Transmisión', 'General'
     ];
     const errs = this.state.errors;
-    const preselectedVehicle = this.props.params?.vehicleId || '';
+    const preselectedVehicle = this.props.query?.vehicleId || this.props.params?.vehicleId || '';
 
     const vehicleOptions = this.state.vehicles
       .map((v) => `<option value="${v.id}" ${String(v.id) === String(preselectedVehicle) ? 'selected' : ''}>${escapeHtml(v.alias)} (${escapeHtml(v.brand)} ${escapeHtml(v.model)})</option>`)

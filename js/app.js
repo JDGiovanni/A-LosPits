@@ -179,7 +179,10 @@ document.addEventListener('DOMContentLoaded', () => {
       backupService,
       preferences,
       catalog,
-      formatter: createFormatter(preferences.getAll())
+      formatter: createFormatter(preferences.getAll()),
+      onRegisterPartForService: (service) => {
+        window.location.hash = `#part/new?serviceId=${service.id}&vehicleId=${service.vehicleId}`;
+      }
     }),
     onRouteChange: ({ path }) => {
       updateActiveNavLink(path);
