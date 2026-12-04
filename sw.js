@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alospits-shell-v2';
+const CACHE_NAME = 'alospits-shell-v3';
 
 const APP_SHELL = [
   './',
@@ -8,6 +8,14 @@ const APP_SHELL = [
   './assets/icons/favicon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
+  './assets/vehicles/default.svg',
+  './assets/vehicles/sedan.svg',
+  './assets/vehicles/hatchback.svg',
+  './assets/vehicles/suv.svg',
+  './assets/vehicles/pickup.svg',
+  './assets/vehicles/coupe.svg',
+  './assets/vehicles/van.svg',
+  './assets/vehicles/motorcycle.svg',
   './css/variables.css',
   './css/base.css',
   './css/layout.css',

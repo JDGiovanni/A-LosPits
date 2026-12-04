@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140" viewBox="0 0 320 140">
+  <title>Vehículo tipo sedán</title>
+  <path fill="#102a43" d="M29 91l13-24c4-7 10-11 18-11h37l25-26c6-6 13-9 22-9h54c10 0 18 4 24 12l18 23h39c9 0 16 6 19 14l7 21v17H29z"/>
+  <path fill="#dbeafe" d="M108 56h31V35h-11zm43 0h64l-16-21h-48z"/>
+  <circle cx="82" cy="107" r="20" fill="#102a43"/>
+  <circle cx="82" cy="107" r="9" fill="#f8fafc"/>
+  <circle cx="242" cy="107" r="20" fill="#102a43"/>
+  <circle cx="242" cy="107" r="9" fill="#f8fafc"/>
+  <path fill="#f97316" d="M39 88h238v6H39z"/>
+</svg>

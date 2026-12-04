@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140" viewBox="0 0 320 140">
+  <title>Vehículo tipo furgoneta</title>
+  <path fill="#102a43" d="M31 24c0-8 6-14 14-14h164c9 0 16 5 20 13l26 48h32c10 0 18 8 18 18v28H31z"/>
+  <path fill="#dbeafe" d="M48 22h54v43H48zm65 0h52v43h-52zm65 0h26l23 43h-49z"/>
+  <circle cx="83" cy="107" r="21" fill="#102a43"/>
+  <circle cx="83" cy="107" r="9" fill="#f8fafc"/>
+  <circle cx="245" cy="107" r="21" fill="#102a43"/>
+  <circle cx="245" cy="107" r="9" fill="#f8fafc"/>
+  <path fill="#f97316" d="M40 88h252v6H40z"/>
+</svg>

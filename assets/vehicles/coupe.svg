@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140" viewBox="0 0 320 140">
+  <title>Vehículo tipo coupé</title>
+  <path fill="#102a43" d="M29 92l18-25c5-7 12-11 21-12l39-5 34-27c7-5 15-8 24-8h28c11 0 20 5 26 14l17 24 34 8c8 2 14 8 17 16l6 18v15H29z"/>
+  <path fill="#dbeafe" d="M116 47l31-24h25v23zm65-1V23h11c8 0 14 4 18 10l10 13z"/>
+  <circle cx="81" cy="107" r="20" fill="#102a43"/>
+  <circle cx="81" cy="107" r="9" fill="#f8fafc"/>
+  <circle cx="243" cy="107" r="20" fill="#102a43"/>
+  <circle cx="243" cy="107" r="9" fill="#f8fafc"/>
+  <path fill="#f97316" d="M39 90h238v6H39z"/>
+</svg>

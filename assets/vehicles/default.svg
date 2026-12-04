@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140" viewBox="0 0 320 140">
+  <title>Vehículo</title>
+  <path fill="#102a43" d="M31 94l13-27c3-7 9-11 17-11h29l28-28c5-5 12-8 20-8h57c9 0 17 4 22 11l20 25h34c9 0 16 6 19 14l8 24v15H31z"/>
+  <path fill="#dbeafe" d="M103 57h35V34h-12zm45 0h62l-16-20h-46z"/>
+  <circle cx="83" cy="107" r="20" fill="#102a43"/>
+  <circle cx="83" cy="107" r="9" fill="#f8fafc"/>
+  <circle cx="239" cy="107" r="20" fill="#102a43"/>
+  <circle cx="239" cy="107" r="9" fill="#f8fafc"/>
+  <path fill="#f97316" d="M42 91h233v6H42z"/>
+</svg>

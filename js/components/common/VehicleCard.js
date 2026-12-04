@@ -1,12 +1,23 @@
 import { BaseComponent } from '../BaseComponent.js';
 import { escapeHtml } from '../../utils/sanitize.js';
 
+const VEHICLE_IMAGES = {
+  'Sedán': 'sedan.svg',
+  Hatchback: 'hatchback.svg',
+  SUV: 'suv.svg',
+  Pickup: 'pickup.svg',
+  'Coupé': 'coupe.svg',
+  Furgoneta: 'van.svg',
+  Motocicleta: 'motorcycle.svg'
+};
+
 export class VehicleCard extends BaseComponent {
   render() {
     const v = this.props.vehicle;
     const odometerText = this.props.odometerText || `${v.currentOdometer} km`;
     const isArchived = v.active === false;
-    const imgSrc = escapeHtml(v.image || './assets/vehicles/default.svg');
+    const typeImage = VEHICLE_IMAGES[v.type] || 'default.svg';
+    const imgSrc = escapeHtml(v.image || `./assets/vehicles/${typeImage}`);
     const alias = escapeHtml(v.alias);
     const makeModel = escapeHtml(`${v.brand} / ${v.model} (${v.year})`);
     const plate = v.plate ? escapeHtml(v.plate) : 'Sin placa';

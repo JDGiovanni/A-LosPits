@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140" viewBox="0 0 320 140">
+  <title>Vehículo tipo motocicleta</title>
+  <circle cx="82" cy="100" r="28" fill="none" stroke="#102a43" stroke-width="9"/>
+  <circle cx="242" cy="100" r="28" fill="none" stroke="#102a43" stroke-width="9"/>
+  <path d="M82 100l42-43 40 2 26 41h52m-76-42l-12 42H82m76-42l-13-20h-25" fill="none" stroke="#102a43" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"/>
+  <path fill="#f97316" d="M119 51c18-14 40-12 57 1l17 35h-47z"/>
+  <path d="M190 48l19-16 20 1" fill="none" stroke="#102a43" stroke-linecap="round" stroke-width="7"/>
+</svg>

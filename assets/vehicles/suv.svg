@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140" viewBox="0 0 320 140">
+  <title>Vehículo tipo SUV</title>
+  <path fill="#102a43" d="M30 88l9-29c2-7 8-11 16-11h19l14-25c4-7 11-11 20-11h102c10 0 18 5 23 14l13 22h35c9 0 16 6 19 14l8 26v20H30z"/>
+  <path fill="#dbeafe" d="M95 48l12-25h42v25zm65 0V23h42l13 25z"/>
+  <circle cx="81" cy="107" r="21" fill="#102a43"/>
+  <circle cx="81" cy="107" r="9" fill="#f8fafc"/>
+  <circle cx="244" cy="107" r="21" fill="#102a43"/>
+  <circle cx="244" cy="107" r="9" fill="#f8fafc"/>
+  <path fill="#f97316" d="M40 86h236v6H40z"/>
+</svg>

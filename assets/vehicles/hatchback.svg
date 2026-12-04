@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140" viewBox="0 0 320 140">
+  <title>Vehículo tipo hatchback</title>
+  <path fill="#102a43" d="M31 91l12-24c4-7 10-11 18-11h34l39-31c7-5 14-8 23-8h52c9 0 17 4 22 11l20 28 31 8c8 2 14 8 16 16l5 20v17H31z"/>
+  <path fill="#dbeafe" d="M105 54l35-27h29v27zm72 0V27h20l19 27z"/>
+  <circle cx="82" cy="107" r="20" fill="#102a43"/>
+  <circle cx="82" cy="107" r="9" fill="#f8fafc"/>
+  <circle cx="242" cy="107" r="20" fill="#102a43"/>
+  <circle cx="242" cy="107" r="9" fill="#f8fafc"/>
+  <path fill="#f97316" d="M40 89h237v6H40z"/>
+</svg>

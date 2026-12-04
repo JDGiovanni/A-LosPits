@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140" viewBox="0 0 320 140">
+  <title>Vehículo tipo pickup</title>
+  <path fill="#102a43" d="M29 89l10-25c3-8 9-12 18-12h25l15-25c4-7 12-11 21-11h66c10 0 18 5 23 14l12 22h20v30h44c9 0 17 6 19 15l4 14H29z"/>
+  <path fill="#dbeafe" d="M105 51l14-25h42v25zm66 0V26h12l13 25z"/>
+  <path fill="#78909c" d="M224 59h60v19h-60z"/>
+  <circle cx="81" cy="107" r="21" fill="#102a43"/>
+  <circle cx="81" cy="107" r="9" fill="#f8fafc"/>
+  <circle cx="245" cy="107" r="21" fill="#102a43"/>
+  <circle cx="245" cy="107" r="9" fill="#f8fafc"/>
+  <path fill="#f97316" d="M39 87h245v6H39z"/>
+</svg>
