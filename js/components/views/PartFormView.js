@@ -1,5 +1,6 @@
 import { BaseView } from './BaseView.js';
 import { escapeHtml } from '../../utils/sanitize.js';
+import { calculatePartTotalCost } from '../../domain/partDomain.js';
 import { isFiniteNumberInRange, isIntegerInRange, isRequiredText } from '../../utils/validators.js';
 
 export class PartFormView extends BaseView {
@@ -127,8 +128,8 @@ export class PartFormView extends BaseView {
       if (this.state.manualTotal) return;
       const q = Number(qtyInput.value || 0);
       const u = Number(unitInput.value || 0);
-      if (q >= 0 && u >= 0) {
-        totalInput.value = (q * u).toFixed(2);
+      if (Number.isInteger(q) && q >= 1 && Number.isFinite(u) && u >= 0) {
+        totalInput.value = calculatePartTotalCost(q, u).toFixed(2);
       }
     };
 

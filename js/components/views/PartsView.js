@@ -4,6 +4,12 @@ import { EmptyState } from '../common/EmptyState.js';
 import { ErrorState } from '../common/ErrorState.js';
 import { FilterBar } from '../common/FilterBar.js';
 import { escapeHtml } from '../../utils/sanitize.js';
+import {
+  buildPartAssociationIndex,
+  filterParts,
+  getPartStatus,
+  getPendingParts
+} from '../../domain/partDomain.js';
 
 export class PartsView extends BaseView {
   constructor(container, props = {}) {
@@ -12,7 +18,7 @@ export class PartsView extends BaseView {
       status: 'loading',
       vehicles: [],
       parts: [],
-      associatedPartIds: new Set(),
+      associationIndex: new Map(),
       filters: { search: '', vehicleId: '', category: '', status: '' }
     };
   }
@@ -31,34 +37,15 @@ export class PartsView extends BaseView {
         this.props.serviceService?.getAll ? this.props.serviceService.getAll() : []
       ]);
 
-      const associated = new Set();
-      services.forEach((s) => (s.partIds || []).forEach((pid) => associated.add(pid)));
-
-      this.setState({ status: 'ready', vehicles, parts, associatedPartIds: associated });
+      const associationIndex = buildPartAssociationIndex(services);
+      this.setState({ status: 'ready', vehicles, parts, associationIndex });
     } catch (_) {
       this.setState({ status: 'error' });
     }
   }
 
   getFilteredParts() {
-    const { parts, associatedPartIds, filters } = this.state;
-    const term = filters.search.trim().toLowerCase();
-
-    return parts
-      .filter((p) => {
-        const isAssociated = associatedPartIds.has(p.id);
-        if (filters.status === 'pending' && isAssociated) return false;
-        if (filters.status === 'associated' && !isAssociated) return false;
-        if (filters.vehicleId && String(p.vehicleId || '') !== String(filters.vehicleId)) return false;
-        if (filters.category && p.category !== filters.category) return false;
-
-        if (term) {
-          const hay = `${p.name || ''} ${p.brand || ''} ${p.partNumber || ''} ${p.supplier || ''}`.toLowerCase();
-          if (!hay.includes(term)) return false;
-        }
-        return true;
-      })
-      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    return filterParts(this.state.parts, this.state.associationIndex, this.state.filters);
   }
 
   render() {
@@ -95,7 +82,7 @@ export class PartsView extends BaseView {
     }
 
     const fmt = this.props.formatter || { currency: (c) => `$${Number(c || 0).toFixed(2)}` };
-    const pendingParts = this.state.parts.filter((p) => !this.state.associatedPartIds.has(p.id));
+    const pendingParts = getPendingParts(this.state.parts, this.state.associationIndex);
     const pendingTotal = pendingParts.reduce((acc, p) => acc + Number(p.totalCost ?? 0), 0);
 
     if (bannerRoot) {
@@ -174,7 +161,7 @@ export class PartsView extends BaseView {
     }
 
     const rowsHtml = items.map((p) => {
-      const isAssociated = this.state.associatedPartIds.has(p.id);
+      const isAssociated = getPartStatus(p.id, this.state.associationIndex) === 'associated';
       const vehicle = this.state.vehicles.find((v) => v.id === p.vehicleId);
       return `
         <tr>
