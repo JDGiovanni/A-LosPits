@@ -45,7 +45,14 @@ Configuración mínima:
 - Servir `index.html` como página inicial.
 - Usar HTTPS para habilitar instalación PWA y Service Worker.
 
-GitHub Pages, Cloudflare Pages, Netlify o Vercel son opciones compatibles. El enlace público del despliegue debe agregarse en esta sección una vez seleccionado el hosting.
+El repositorio incluye un flujo de GitHub Actions para GitHub Pages. Al publicar `main`, el flujo carga los archivos de la raíz como sitio estático.
+
+1. Abrir **Settings > Pages** del repositorio.
+2. Seleccionar **GitHub Actions** como fuente.
+3. Ejecutar el flujo o subir cambios a `main`.
+4. Agregar la URL publicada aquí después del primer despliegue.
+
+Cloudflare Pages, Netlify o Vercel también son opciones compatibles.
 
 ## Tecnología
 
