@@ -5,6 +5,7 @@ import { ErrorState } from '../../common/ErrorState.js';
 import { FilterBar } from '../../common/FilterBar.js';
 import { VehicleCard } from '../../common/VehicleCard.js';
 import { VehicleFormModal } from './VehicleFormModal.js';
+import { filterVehicles } from '../../../domain/vehicleDomain.js';
 
 export class VehiclesView extends BaseView {
   constructor(container, props = {}) {
@@ -36,21 +37,7 @@ export class VehiclesView extends BaseView {
   }
 
   getFilteredVehicles() {
-    const { vehicles, filters } = this.state;
-    const term = filters.search.trim().toLowerCase();
-
-    return vehicles.filter((v) => {
-      if (filters.status === 'active' && v.active === false) return false;
-      if (filters.status === 'archived' && v.active !== false) return false;
-      if (filters.type && v.type !== filters.type) return false;
-      if (filters.fuelType && v.fuelType !== filters.fuelType) return false;
-
-      if (term) {
-        const haystack = `${v.alias} ${v.brand} ${v.model} ${v.plate || ''}`.toLowerCase();
-        if (!haystack.includes(term)) return false;
-      }
-      return true;
-    });
+    return filterVehicles(this.state.vehicles, this.state.filters);
   }
 
   render() {

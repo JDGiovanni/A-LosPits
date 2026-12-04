@@ -1,5 +1,6 @@
 import { Modal } from '../../common/Modal.js';
 import { escapeHtml } from '../../../utils/sanitize.js';
+import { assertMonotonicOdometer } from '../../../domain/vehicleDomain.js';
 import { isIntegerInRange, isRequiredText, isValidPlate } from '../../../utils/validators.js';
 
 export class VehicleFormModal {
@@ -185,8 +186,12 @@ export class VehicleFormModal {
     }
     if (!isIntegerInRange(data.currentOdometer, 0, 9999999)) {
       errors.currentOdometer = 'El odómetro debe ser un entero entre 0 y 9.999.999 km.';
-    } else if (this.vehicle && data.currentOdometer < this.vehicle.currentOdometer) {
-      errors.currentOdometer = `El odómetro no puede ser menor al actual (${this.vehicle.currentOdometer} km).`;
+    } else if (this.vehicle) {
+      try {
+        assertMonotonicOdometer(this.vehicle.currentOdometer, data.currentOdometer);
+      } catch (error) {
+        errors.currentOdometer = error.message;
+      }
     }
 
     return errors;
