@@ -21,6 +21,8 @@ import { BackupService } from './db/backupService.js';
 import { createDataServices } from './db/dataServices.js';
 import { IndexedDbClient } from './db/indexedDb.js';
 import { PreferencesStore } from './db/preferences.js';
+import { seedData } from './data/seed.js';
+import { createBackupPayload } from './domain/backupDomain.js';
 import { vehicleCatalog } from './data/catalog.js';
 import { createFormatter } from './utils/format.js';
 
@@ -182,7 +184,8 @@ document.addEventListener('DOMContentLoaded', () => {
       formatter: createFormatter(preferences.getAll()),
       onRegisterPartForService: (service) => {
         window.location.hash = `#part/new?serviceId=${service.id}&vehicleId=${service.vehicleId}`;
-      }
+      },
+      onLoadSeedData: () => backupService.importParsed(createBackupPayload(seedData))
     }),
     onRouteChange: ({ path }) => {
       updateActiveNavLink(path);

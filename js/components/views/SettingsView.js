@@ -238,9 +238,30 @@ export class SettingsView extends BaseView {
     const seedBtn = this.container.querySelector('[data-load-seed]');
     if (seedBtn) {
       this.listen(seedBtn, 'click', async () => {
-        await this.props.onLoadSeedData();
-        window.ALosPitsApp?.toast.show({ message: 'Datos de ejemplo cargados.', type: 'success' });
-        await this.loadContext();
+        try {
+          const confirmed = await window.ALosPitsApp?.confirmDialog.confirm({
+            title: 'Cargar datos de ejemplo',
+            message: 'Esta acción reemplazará todos los datos actuales con vehículos, servicios, repuestos y cargas de ejemplo.',
+            confirmText: 'Reemplazar datos',
+            danger: true
+          });
+          if (!confirmed) return;
+          if (typeof this.props.onLoadSeedData !== 'function') {
+            throw new Error('La carga de datos de ejemplo no está disponible.');
+          }
+
+          seedBtn.disabled = true;
+          await this.props.onLoadSeedData();
+          window.ALosPitsApp?.toast.show({ message: 'Datos de ejemplo cargados.', type: 'success' });
+          await this.loadContext();
+        } catch (err) {
+          window.ALosPitsApp?.toast.show({
+            message: err?.message || 'No se pudieron cargar los datos de ejemplo.',
+            type: 'error'
+          });
+        } finally {
+          seedBtn.disabled = false;
+        }
       });
     }
 
