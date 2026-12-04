@@ -266,7 +266,7 @@ export class DashboardView extends BaseView {
           ]
         },
         options: {
-          responsive: true,
+          responsive: false,
           maintainAspectRatio: false,
           scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }
         }
