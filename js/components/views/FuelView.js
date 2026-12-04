@@ -6,6 +6,11 @@ import { FilterBar } from '../common/FilterBar.js';
 import { Modal } from '../common/Modal.js';
 import { escapeHtml } from '../../utils/sanitize.js';
 import { isFiniteNumberInRange, isIntegerInRange, isRequiredText } from '../../utils/validators.js';
+import {
+  calculateFuelEfficiencyMap,
+  calculateFuelTotalCost,
+  calculateFuelTotals
+} from '../../domain/fuelDomain.js';
 
 export class FuelView extends BaseView {
   constructor(container, props = {}) {
@@ -54,55 +59,6 @@ export class FuelView extends BaseView {
   getVehicleAlias(vehicleId) {
     const v = this.state.vehicles.find((item) => item.id === vehicleId);
     return v ? v.alias : `Vehículo #${vehicleId}`;
-  }
-
-  // Calcula el rendimiento tanque a tanque por vehículo sobre todo el historial ordenado cronológicamente
-  computeEfficiencyMap(allLogs) {
-    const map = new Map();
-    const byVehicle = new Map();
-
-    allLogs.forEach((log) => {
-      if (!byVehicle.has(log.vehicleId)) byVehicle.set(log.vehicleId, []);
-      byVehicle.get(log.vehicleId).push(log);
-    });
-
-    byVehicle.forEach((logs) => {
-      const chronological = [...logs].sort((a, b) => {
-        const byDate = String(a.date || '').localeCompare(String(b.date || ''));
-        return byDate !== 0 ? byDate : (a.odometer - b.odometer);
-      });
-
-      let lastFullLog = null;
-      let accumulatedLiters = 0;
-
-      chronological.forEach((log) => {
-        if (!lastFullLog) {
-          map.set(log.id, null);
-          if (log.fullTank) {
-            lastFullLog = log;
-            accumulatedLiters = 0;
-          }
-          return;
-        }
-
-        accumulatedLiters += Number(log.liters || 0);
-
-        if (log.fullTank) {
-          const deltaKm = Number(log.odometer) - Number(lastFullLog.odometer);
-          if (deltaKm > 0 && accumulatedLiters > 0) {
-            map.set(log.id, deltaKm / accumulatedLiters);
-          } else {
-            map.set(log.id, null);
-          }
-          lastFullLog = log;
-          accumulatedLiters = 0;
-        } else {
-          map.set(log.id, null);
-        }
-      });
-    });
-
-    return map;
   }
 
   getFilteredLogs() {
@@ -186,33 +142,27 @@ export class FuelView extends BaseView {
 
   renderSummaryAndList(summaryRoot, listRoot) {
     const filtered = this.getFilteredLogs();
-    const efficiencyMap = this.computeEfficiencyMap(this.state.fuelLogs);
+    const efficiencyMap = calculateFuelEfficiencyMap(this.state.fuelLogs);
+    const totals = calculateFuelTotals(filtered, efficiencyMap);
     const fmt = this.props.formatter || {
       date: (d) => d || '—',
       distance: (k) => `${k ?? 0} km`,
       currency: (c) => `$${Number(c || 0).toFixed(2)}`
     };
 
-    const totalLiters = filtered.reduce((acc, item) => acc + Number(item.liters || 0), 0);
-    const totalCost = filtered.reduce((acc, item) => acc + Number(item.totalCost || 0), 0);
-
-    const validEfficiencies = filtered
-      .map((item) => efficiencyMap.get(item.id))
-      .filter((val) => typeof val === 'number' && Number.isFinite(val));
-
-    const avgEfficiency = validEfficiencies.length
-      ? `${(validEfficiencies.reduce((a, b) => a + b, 0) / validEfficiencies.length).toFixed(2)} km/L`
+    const avgEfficiency = totals.averageEfficiency !== null
+      ? `${totals.averageEfficiency.toFixed(2)} km/L`
       : '—';
 
     summaryRoot.innerHTML = `
       <div class="kpi-grid">
         <div class="card kpi-card">
           <span class="kpi-label">Litros totales</span>
-          <span class="kpi-value num-mono">${totalLiters.toFixed(2)} L</span>
+          <span class="kpi-value num-mono">${totals.totalLiters.toFixed(2)} L</span>
         </div>
         <div class="card kpi-card">
           <span class="kpi-label">Gasto en combustible</span>
-          <span class="kpi-value num-mono">${escapeHtml(fmt.currency(totalCost))}</span>
+          <span class="kpi-value num-mono">${escapeHtml(fmt.currency(totals.totalCost))}</span>
         </div>
         <div class="card kpi-card">
           <span class="kpi-label">Rendimiento promedio</span>
@@ -383,7 +333,9 @@ export class FuelView extends BaseView {
           if (manualTotal) return;
           const l = Number(litersInput.value || 0);
           const p = Number(priceInput.value || 0);
-          if (l > 0 && p >= 0) totalInput.value = (l * p).toFixed(2);
+          if (Number.isFinite(l) && l > 0 && l <= 500 && Number.isFinite(p) && p >= 0) {
+            totalInput.value = calculateFuelTotalCost(l, p).toFixed(2);
+          }
         };
 
         litersInput.addEventListener('input', syncCost);
