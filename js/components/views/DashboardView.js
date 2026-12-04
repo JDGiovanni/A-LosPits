@@ -4,6 +4,7 @@ import { EmptyState } from '../common/EmptyState.js';
 import { ErrorState } from '../common/ErrorState.js';
 import { ChartCard } from '../common/ChartCard.js';
 import { escapeHtml } from '../../utils/sanitize.js';
+import { getDateRange } from '../../utils/date.js';
 
 export class DashboardView extends BaseView {
   constructor(container, props = {}) {
@@ -49,35 +50,8 @@ export class DashboardView extends BaseView {
   }
 
   getDateRange() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = now.getMonth();
-    const pad = (n) => String(n).padStart(2, '0');
-    const todayStr = `${year}-${pad(month + 1)}-${pad(now.getDate())}`;
-
     const { period, fromDate, toDate } = this.state.filters;
-
-    if (period === 'custom') {
-      return { start: fromDate || '1900-01-01', end: toDate || '2999-12-31' };
-    }
-    if (period === 'year') {
-      return { start: `${year}-01-01`, end: `${year}-12-31` };
-    }
-    if (period === 'quarter') {
-      const qStartMonth = Math.floor(month / 3) * 3;
-      const qEndMonth = qStartMonth + 2;
-      const lastDay = new Date(year, qEndMonth + 1, 0).getDate();
-      return {
-        start: `${year}-${pad(qStartMonth + 1)}-01`,
-        end: `${year}-${pad(qEndMonth + 1)}-${pad(lastDay)}`
-      };
-    }
-    // month (por defecto)
-    const lastDayMonth = new Date(year, month + 1, 0).getDate();
-    return {
-      start: `${year}-${pad(month + 1)}-01`,
-      end: `${year}-${pad(month + 1)}-${pad(lastDayMonth)}` || todayStr
-    };
+    return getDateRange(period, { fromDate, toDate });
   }
 
   computeDashboardMetrics() {
