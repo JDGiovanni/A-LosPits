@@ -33,7 +33,46 @@ const APP_SHELL = [
   './js/components/common/LoadingState.js',
   './js/components/common/Modal.js',
   './js/components/common/Toast.js',
-  './js/components/common/VehicleCard.js'
+  './js/components/common/VehicleCard.js',
+  './js/components/views/DashboardView.js',
+    // Vistas
+  './js/components/views/BaseView.js',
+  './js/components/views/FuelView.js',
+  './js/components/views/HistoryView.js',
+  './js/components/views/PartDetailView.js',
+  './js/components/views/PartFormView.js',
+  './js/components/views/PartsView.js',
+  './js/components/views/ServiceDetailView.js',
+  './js/components/views/ServicesFormView.js',
+  './js/components/views/ServicesView.js',
+  './js/components/views/SettingsView.js',
+  './js/components/views/vehicles/VehicleDetailView.js',
+  './js/components/views/vehicles/VehicleFormModal.js',
+  './js/components/views/vehicles/VehicleView.js',
+  './js/components/pwa/InstallPrompt.js',
+  './js/components/pwa/OfflineBanner.js',
+  './js/components/pwa/UpdateToast.js',
+  './js/utils/date.js',
+  './js/utils/format.js',
+  './js/utils/validators.js',
+
+  // Base de datos
+  './js/db/backupService.js',
+  './js/db/dataServices.js',
+  './js/db/indexedDb.js',
+  './js/db/preferences.js',
+
+  // Dominios
+  './js/domain/backupDomain.js',
+  './js/domain/fuelDomain.js',
+  './js/domain/partDomain.js',
+  './js/domain/serviceDomain.js',
+  './js/domain/summaryDomain.js',
+  './js/domain/vehicleDomain.js',
+
+  // Datos
+  './js/data/catalog.js',
+  './js/data/seed.js',
 ];
 
 self.addEventListener('install', (event) => {

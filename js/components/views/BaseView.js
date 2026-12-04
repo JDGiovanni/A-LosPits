@@ -25,6 +25,11 @@ export class BaseView extends BaseComponent {
     await super.mount();
   }
 
+  update() {
+    this.clearChildren();
+    super.update();
+  }
+
   destroy() {
     this.clearChildren();
     super.destroy();

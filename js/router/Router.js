@@ -13,6 +13,7 @@ export class Router {
     window.addEventListener('hashchange', this._onHashChange);
     if (!window.location.hash) {
       window.location.hash = '#dashboard';
+      return;
     }
     this.resolve();
   }

@@ -4,9 +4,11 @@ export class BaseComponent {
     this.props = props;
     this.state = {};
     this._listeners = [];
+    this._destroyed = false;
   }
 
   setState(partialState) {
+    if (this._destroyed) return;
     this.state = { ...this.state, ...partialState };
     this.update();
   }
@@ -32,17 +34,21 @@ export class BaseComponent {
   bindEvents() {}
 
   mount() {
-    if (!this.container) return;
+    if (!this.container || this._destroyed) return;
     this.clearListeners();
     this.container.innerHTML = this.render();
     this.bindEvents();
   }
 
   update() {
-    this.mount();
+    if (!this.container || this._destroyed) return;
+    this.clearListeners();
+    this.container.innerHTML = this.render();
+    this.bindEvents();
   }
 
   destroy() {
+    this._destroyed = true;
     this.clearListeners();
     if (this.container) {
       this.container.innerHTML = '';
