@@ -1,5 +1,5 @@
-import { Modal } from '../common/Modal.js';
-import { escapeHtml } from '../../utils/sanitize.js';
+import { Modal } from '../../common/Modal.js';
+import { escapeHtml } from '../../../utils/sanitize.js';
 
 export class VehicleFormModal {
   constructor(container, { vehicle = null, catalog, onSave, existingActivePlates = [] }) {

@@ -97,47 +97,5 @@
   <script src="./lib/chart.umd.min.js" defer></script>
 
   <script type="module" src="./js/app.js"></script>
-
-  <script type="module">
-    const isSecureContext =
-      window.location.protocol === 'https:' ||
-      window.location.hostname === 'localhost' ||
-      window.location.hostname === '127.0.0.1';
-
-    if ('serviceWorker' in navigator && isSecureContext) {
-      window.addEventListener('load', async () => {
-        try {
-          const registration = await navigator.serviceWorker.register('./sw.js');
-
-          const notifyUpdate = (worker) => {
-            window.dispatchEvent(
-              new CustomEvent('pwa:update-available', { detail: { worker } })
-            );
-          };
-
-          if (registration.waiting) {
-            notifyUpdate(registration.waiting);
-          }
-
-          registration.addEventListener('updatefound', () => {
-            const installing = registration.installing;
-            if (!installing) return;
-
-            installing.addEventListener('statechange', () => {
-              if (
-                installing.state === 'installed' &&
-                navigator.serviceWorker.controller
-              ) {
-                notifyUpdate(installing);
-              }
-            });
-          });
-        } catch (_) {
-        }
-      });
-    }
-  </script>
-
-  <script type="module" src="./js/app.js"></script>
 </body>
 </html>

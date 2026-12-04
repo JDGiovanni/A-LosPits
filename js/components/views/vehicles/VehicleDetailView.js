@@ -1,7 +1,7 @@
-import { BaseView } from './BaseView.js';
-import { LoadingState } from '../common/LoadingState.js';
-import { ErrorState } from '../common/ErrorState.js';
-import { escapeHtml } from '../../utils/sanitize.js';
+import { BaseView } from '../BaseView.js';
+import { LoadingState } from '../../common/LoadingState.js';
+import { ErrorState } from '../../common/ErrorState.js';
+import { escapeHtml } from '../../../utils/sanitize.js';
 
 export class VehicleDetailView extends BaseView {
   constructor(container, props = {}) {

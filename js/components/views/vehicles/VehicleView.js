@@ -1,10 +1,10 @@
-import { BaseView } from './BaseView.js';
-import { LoadingState } from '../common/LoadingState.js';
-import { EmptyState } from '../common/EmptyState.js';
-import { ErrorState } from '../common/ErrorState.js';
-import { FilterBar } from '../common/FilterBar.js';
-import { VehicleCard } from '../common/VehicleCard.js';
-import { VehicleFormModal } from '../vehicles/VehicleFormModal.js';
+import { BaseView } from '../BaseView.js';
+import { LoadingState } from '../../common/LoadingState.js';
+import { EmptyState } from '../../common/EmptyState.js';
+import { ErrorState } from '../../common/ErrorState.js';
+import { FilterBar } from '../../common/FilterBar.js';
+import { VehicleCard } from '../../common/VehicleCard.js';
+import { VehicleFormModal } from './VehicleFormModal.js';
 
 export class VehiclesView extends BaseView {
   constructor(container, props = {}) {

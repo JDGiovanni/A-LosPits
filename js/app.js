@@ -5,6 +5,18 @@ import { ConfirmDialog } from './components/common/ConfirmDialog.js';
 import { OfflineBanner } from './components/pwa/OfflineBanner.js';
 import { InstallPrompt } from './components/pwa/InstallPrompt.js';
 import { UpdateToast } from './components/pwa/UpdateToast.js';
+import { DashboardView } from './components/views/DashboardView.js';
+import { FuelView } from './components/views/FuelView.js';
+import { HistoryView } from './components/views/HistoryView.js';
+import { PartDetailView } from './components/views/PartDetailView.js';
+import { PartFormView } from './components/views/PartFormView.js';
+import { PartsView } from './components/views/PartsView.js';
+import { ServiceDetailView } from './components/views/ServiceDetailView.js';
+import { ServiceFormView } from './components/views/ServicesFormView.js';
+import { ServicesView } from './components/views/ServicesView.js';
+import { SettingsView } from './components/views/SettingsView.js';
+import { VehicleDetailView } from './components/views/vehicles/VehicleDetailView.js';
+import { VehiclesView } from './components/views/vehicles/VehicleView.js';
 
 function initMobileNav() {
   const toggleBtn = document.getElementById('nav-toggle');
